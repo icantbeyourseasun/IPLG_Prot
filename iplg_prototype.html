@@ -1,105 +1,51 @@
 <!DOCTYPE html>
 <html lang="th">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Interactive Physics Learning Game - 3D Prototype</title>
-    
-    <script src="https://aframe.io/releases/1.4.2/aframe.min.js"></script>
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>IPLG - Prototype
+        </title>
+    </head>
+    <body>
+        <h2>ไขปริศนาฟิสิกส์ เพื่อออกจากห้องนี้ ก่อนที่สุกี้น้ำจะมา!</h2>
+        <button id="puzzleBtn">สำรวจกระดานปริศนา</button>
+        <button id="doorBtn">ลองเปิดประตู</button>
+        <h3 id="message" style="color: red;">สถานะ ประตูล็อคอยู่! รีบหาทางออกก่อนผีจะมา!!</h3>
 
-    <style>
-        /* 2. ตกแต่งให้ปุ่มและข้อความของเรา ลอยอยู่ 'ข้างหน้า' ฉาก 3D */
-        #ui-container {
-          #ui-container {
-            position: absolute;
-            bottom: 20px; 
-            left: 20px;
-            z-index: 999; 
-            pointer-events: auto; /* 🌟 เพิ่มบรรทัดนี้! บังคับให้คลิกได้ทะลุ 3D */
-            background-color: rgba(255, 255, 255, 0.9);
-            padding: 20px;
-            border-radius: 10px;
-            box-shadow: 0px 0px 10px rgba(0,0,0,0.5);
-            font-family: sans-serif;
-            max-width: 400px;
-        }
-        }
-        button {
-            padding: 10px;
-            margin: 5px;
-            cursor: pointer;
-            font-weight: bold;
-        }
-    </style>
-</head>
-<body>
+        <script>
+            //1.อันนี้ สร้างตัวแปร (กระเป๋ากางเกง)เอาไว้เก็บและเช็คลูกตุ้ม
+            //เพิ่งเริ่มเกม ยังไม่มีลูกตุ้มในกระเป๋า (false=ไม่มี)
+            let hasWeight = false;
 
-    <a-scene>
-        <a-plane position="0 0 -4" rotation="-90 0 0" width="10" height="10" color="#333333"></a-plane>
-        
-        <a-box position="0 2 -4" width="10" height="4" depth="0.1" color="#555555"></a-box>
+            //2.องค์ประกอบบนเว็บ (เรียกจากไอดีของปุ่มและข้อความนาจา)
+            const puzzleBtn = document.getElementById('puzzleBtn');
+            const doorBtn = document.getElementById('doorBtn');
+            const message = document.getElementById('message');
 
-        <a-box position="-2 1.5 -3.5" width="1.5" height="3" depth="0.2" color="#8B0000"></a-box>
+            //3.ฟังก์ชันสำหรับปุ่มสำรวจนาฬิกาลูกตุ้มเรียกผี ฮุฮุฮุ
+            //บังเอิญเข้ามาเจอห้องนี้แต่มันเป็นกับดัก จู่ๆมีข้อความขึ้นมาว่า 'นาฬิกาลูกตุ้มเปิดใช้งาน' >> ได้ยินว่าผีกำลังจะมา
+            message.textContent = "นาฬิกาลูกตุ้มเปิดใช้งาน";
+            message.style.color = "white";
+            puzzleBtn.onclick = function() {
+            let answer = prompt("นาฬิกาลูกตุ้มแกว่ง 'เร็วเกินไป' จนส่งเสียงดังเรียกผี! เพื่อถ่วงให้มันแกว่ง 'ช้าลง' คุณจะต้องทำให้ลูกตุ้มอยู่'สูงขึ้น'หรือ'ต่ำลง'? (พิมพ์คำว่า: ขึ้น หรือ ลง)");
 
-        <a-cylinder position="2 1.5 -3.5" radius="0.5" height="2" color="#DAA520"></a-cylinder>
+            if (answer === "ลง") {
+                hasWeight = true; //ได้ลุกตุ้มมาแล้ว
+                //ใส่ messageBox แจ้ง
+                message.textContent = "รอดหวุดหวิด! ลูกตุ้มแกว่งช้าลงจนผีไม่ได้ยิน";
+                message.style.color = "green";
+                puzzleBtn.textContent = "ผีไปแล้ว สามรถสำรวจอีกครั้งได้";
+            } else if (answer === "ขึ้น") {
+                message.textContent = "ลูกตุ้มแกว่งเร็วขึ้น";
+                message.style.color = "red";
+                puzzleBtn.textContent = "ผีกำลังมา";
 
-        <a-sky color="#000000"></a-sky>
-    </a-scene>
-
-    <div id="ui-container">
-        <h3>แผงควบคุมผู้เล่น 🎮</h3>
-        <p id="message" style="color: black;">สถานะ: คุณวิ่งหนีผีเข้ามาหลบในห้องแล็บ...</p>
-        <button id="puzzleBtn">🕰️ สำรวจนาฬิกาลูกตุ้ม</button>
-        <button id="doorBtn">🚪 เดินไปเปิดประตูทางออก</button>
-    </div>
-
-    <script>
-        let isClockFixed = false;  
-        let isDoorSlammed = false; 
-        let hasWeight = false;     
-
-        const puzzleBtn = document.getElementById("puzzleBtn");
-        const doorBtn = document.getElementById("doorBtn");
-        const messageBox = document.getElementById("message");
-
-        puzzleBtn.onclick = function() {
-            if (isClockFixed === false) {
-                let answer = prompt("นาฬิกาแกว่งเร็วและเสียงดังมาก! (ที่ลูกตุ้มเขียนว่า 5kg) ทำยังไงให้แกว่ง 'ช้าลง' เพื่อหลบผี? (พิมพ์: ลง)");
-                if (answer === "ลง") {
-                    isClockFixed = true;
-                    messageBox.innerText = "รอดหวุดหวิด! คุณเลื่อนลูกตุ้มลง นาฬิกาแกว่งช้าลงจนผีไม่ได้ยิน 😰";
-                    messageBox.style.color = "green";
-                    puzzleBtn.innerText = "🕰️ สำรวจนาฬิกาอีกครั้ง";
-                } else {
-                    messageBox.innerText = "ผิดทาง! เสียงนาฬิกาดังลั่นกว่าเดิม! 👻";
-                    messageBox.style.color = "red";
-                }
-            } 
-            else if (isClockFixed === true && isDoorSlammed === true && hasWeight === false) {
-                hasWeight = true; 
-                messageBox.innerText = "ถอด 'ลูกตุ้ม 5kg' ออกมาจากนาฬิกา ⚖️ (ได้ไอเทมแล้ว!)";
-                messageBox.style.color = "purple"; 
-                puzzleBtn.innerText = "🕰️ นาฬิกาพังไปแล้ว";
-                puzzleBtn.disabled = true; 
             }
-        };
 
-        doorBtn.onclick = function() {
-            if (isClockFixed === false) {
-                messageBox.innerText = "อย่าเพิ่งออกไป! เสียงนาฬิกาดังขนาดนี้ ผีอยู่หน้าประตูแน่ๆ! 🛑";
-                messageBox.style.color = "red";
-            }
-            else if (isClockFixed === true && isDoorSlammed === false) {
-                isDoorSlammed = true; 
-                messageBox.innerText = "ปัง!!! 🚪 ประตูปิดกระแทกหน้า! ต้องการน้ำหนัก 5kg มาถ่วงเปิดประตู";
-                messageBox.style.color = "darkred";
-                doorBtn.innerText = "⚖️ วางน้ำหนักบนตาชั่ง"; 
-            }
-            else if (isDoorSlammed === true && hasWeight === true) {
-                messageBox.innerText = "คุณวางลูกตุ้ม 5kg ประตูเปิดออกแล้ว! คุณรอดตาย!! 🎉";
-                messageBox.style.color = "blue";
-            }
-        };
-    </script>
-</body>
+            };
+
+
+
+        </script>
+    </body>
 </html>
