@@ -1,22 +1,56 @@
 <!DOCTYPE html>
 <html lang="th">
-    <head>
-        <meta charset="UTF-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <title>Interactive Physics Learning Game - Prototype
-        </title>
-    </head>
-    <body>
-        <h2>ไขปริศนาฟิสิกส์ เพื่อออกจากห้องนี้ ก่อนที่สุกี้น้ำจะมา!</h2>
-        <button id="puzzleBtn">สำรวจกระดานปริศนา</button>
-        <button id="doorBtn">ลองเปิดประตู</button>
-        <h3 id="message" style="color: red;">สถานะ ประตูล็อคอยู่! รีบหาทางออกก่อนผีจะมา!!</h3>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interactive Physics Learning Game - 3D Prototype</title>
+    
+    <script src="https://aframe.io/releases/1.4.2/aframe.min.js"></script>
 
-        <script>
+    <style>
+        /* 2. ตกแต่งให้ปุ่มและข้อความของเรา ลอยอยู่ 'ข้างหน้า' ฉาก 3D */
+        #ui-container {
+            position: absolute;
+            bottom: 20px; /* ลอยอยู่ด้านล่างจอ */
+            left: 20px;
+            z-index: 999; /* บังคับให้อยู่หน้าสุด */
+            background-color: rgba(255, 255, 255, 0.9);
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0px 0px 10px rgba(0,0,0,0.5);
+            font-family: sans-serif;
+            max-width: 400px;
+        }
+        button {
+            padding: 10px;
+            margin: 5px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
 
-        // ==========================================
-        // ส่วนที่ 1: ตัวแปรคุมเนื้อเรื่อง (Story States)
-        // ==========================================
+    <a-scene>
+        <a-plane position="0 0 -4" rotation="-90 0 0" width="10" height="10" color="#333333"></a-plane>
+        
+        <a-box position="0 2 -4" width="10" height="4" depth="0.1" color="#555555"></a-box>
+
+        <a-box position="-2 1.5 -3.5" width="1.5" height="3" depth="0.2" color="#8B0000"></a-box>
+
+        <a-cylinder position="2 1.5 -3.5" radius="0.5" height="2" color="#DAA520"></a-cylinder>
+
+        <a-sky color="#000000"></a-sky>
+    </a-scene>
+
+    <div id="ui-container">
+        <h3>แผงควบคุมผู้เล่น 🎮</h3>
+        <p id="message" style="color: black;">สถานะ: คุณวิ่งหนีผีเข้ามาหลบในห้องแล็บ...</p>
+        <button id="puzzleBtn">🕰️ สำรวจนาฬิกาลูกตุ้ม</button>
+        <button id="doorBtn">🚪 เดินไปเปิดประตูทางออก</button>
+    </div>
+
+    <script>
         let isClockFixed = false;  
         let isDoorSlammed = false; 
         let hasWeight = false;     
@@ -25,59 +59,44 @@
         const doorBtn = document.getElementById("doorBtn");
         const messageBox = document.getElementById("message");
 
-        // ==========================================
-        // ส่วนที่ 2: สั่งงานปุ่ม "นาฬิกา"
-        // ==========================================
         puzzleBtn.onclick = function() {
             if (isClockFixed === false) {
                 let answer = prompt("นาฬิกาแกว่งเร็วและเสียงดังมาก! (ที่ลูกตุ้มเขียนว่า 5kg) ทำยังไงให้แกว่ง 'ช้าลง' เพื่อหลบผี? (พิมพ์: ลง)");
                 if (answer === "ลง") {
                     isClockFixed = true;
-                    messageBox.innerText = "รอดหวุดหวิด! คุณเลื่อนลูกตุ้มลง นาฬิกาแกว่งช้าลงจนผีไม่ได้ยิน 😰 (รีบไปที่ประตูเถอะ)";
+                    messageBox.innerText = "รอดหวุดหวิด! คุณเลื่อนลูกตุ้มลง นาฬิกาแกว่งช้าลงจนผีไม่ได้ยิน 😰";
                     messageBox.style.color = "green";
                     puzzleBtn.innerText = "🕰️ สำรวจนาฬิกาอีกครั้ง";
                 } else {
-                    messageBox.innerText = "ผิดทาง! เสียงนาฬิกาดังลั่นกว่าเดิม! ผีทุบประตูอยู่ข้างนอก รีบแก้ใหม่เร็ว! 👻";
+                    messageBox.innerText = "ผิดทาง! เสียงนาฬิกาดังลั่นกว่าเดิม! 👻";
                     messageBox.style.color = "red";
                 }
             } 
             else if (isClockFixed === true && isDoorSlammed === true && hasWeight === false) {
                 hasWeight = true; 
-                messageBox.innerText = "คุณนึกขึ้นได้! จึงรีบถอด 'ลูกตุ้ม 5kg' ออกมาจากนาฬิกา ⚖️ (ได้ไอเทมแล้ว รีบกลับไปที่ประตู!)";
+                messageBox.innerText = "ถอด 'ลูกตุ้ม 5kg' ออกมาจากนาฬิกา ⚖️ (ได้ไอเทมแล้ว!)";
                 messageBox.style.color = "purple"; 
                 puzzleBtn.innerText = "🕰️ นาฬิกาพังไปแล้ว";
                 puzzleBtn.disabled = true; 
             }
-            else if (isClockFixed === true && isDoorSlammed === false) {
-                messageBox.innerText = "นาฬิกาเงียบแล้ว ตอนนี้ปลอดภัย รีบไปเปิดประตูทางออกดีกว่า!";
-                messageBox.style.color = "gray";
-            }
         };
 
-        // ==========================================
-        // ส่วนที่ 3: สั่งงานปุ่ม "ประตู"
-        // ==========================================
         doorBtn.onclick = function() {
             if (isClockFixed === false) {
-                messageBox.innerText = "อย่าเพิ่งออกไป! เสียงนาฬิกาดังขนาดนี้ ผีอยู่หน้าประตูแน่ๆ! ไปทำให้นาฬิกาเงียบก่อน! 🛑";
+                messageBox.innerText = "อย่าเพิ่งออกไป! เสียงนาฬิกาดังขนาดนี้ ผีอยู่หน้าประตูแน่ๆ! 🛑";
                 messageBox.style.color = "red";
             }
             else if (isClockFixed === true && isDoorSlammed === false) {
                 isDoorSlammed = true; 
-                messageBox.innerText = "ปัง!!! 🚪 ประตูเหล็กสไลด์ปิดกระแทกหน้าคุณ! มีตาชั่งโผล่ขึ้นมาพร้อมข้อความเลือด 'ต้องการน้ำหนัก 5kg'";
+                messageBox.innerText = "ปัง!!! 🚪 ประตูปิดกระแทกหน้า! ต้องการน้ำหนัก 5kg มาถ่วงเปิดประตู";
                 messageBox.style.color = "darkred";
-                doorBtn.innerText = "⚖️ วางน้ำหนักบนตาชั่งหน้าประตู"; 
+                doorBtn.innerText = "⚖️ วางน้ำหนักบนตาชั่ง"; 
             }
             else if (isDoorSlammed === true && hasWeight === true) {
-                messageBox.innerText = "แกร๊ก... ตื๊ดดด! คุณวางลูกตุ้ม 5kg พอดีเป๊ะ ประตูเปิดออกแล้ว! คุณรอดตาย!! 🎉🏃‍♂️💨";
+                messageBox.innerText = "คุณวางลูกตุ้ม 5kg ประตูเปิดออกแล้ว! คุณรอดตาย!! 🎉";
                 messageBox.style.color = "blue";
             }
-            else if (isDoorSlammed === true && hasWeight === false) {
-                messageBox.innerText = "ตาชั่งรอรับน้ำหนัก 5kg อยู่... เอ๊ะ ในห้องนี้มีอะไรหนัก 5kg บ้างไหมนะ? 🤔";
-                messageBox.style.color = "orange";
-            }
         };
-    
-        </script>
-    </body>
+    </script>
+</body>
 </html>
