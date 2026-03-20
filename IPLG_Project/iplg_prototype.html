@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="th">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Interactive Physics Learning Game - Prototype
+        </title>
+    </head>
+    <body>
+        <h2>ไขปริศนาฟิสิกส์ เพื่อออกจากห้องนี้ ก่อนที่สุกี้น้ำจะมา!</h2>
+        <button id="puzzleBtn">สำรวจกระดานปริศนา</button>
+        <button id="doorBtn">ลองเปิดประตู</button>
+        <h3 id="message" style="color: red;">สถานะ ประตูล็อคอยู่! รีบหาทางออกก่อนผีจะมา!!</h3>
+
+        <script>
+            //1.อันนี้ สร้างตัวแปร (กระเป๋ากางเกง)เอาไว้เก็บและเช็คลูกตุ้ม
+            //เพิ่งเริ่มเกม ยังไม่มีลูกตุ้มในกระเป๋า (false=ไม่มี)
+            let hasWeight = false;
+
+            //2.องค์ประกอบบนเว็บ (เรียกจากไอดีของปุ่มและข้อความนาจา)
+            const puzzleBtn = document.getElementById('puzzleBtn');
+            const doorBtn = document.getElementById('doorBtn');
+            const message = document.getElementById('message');
+
+            //3.ฟังก์ชันสำหรับปุ่มสำรวจนาฬิกาลูกตุ้มเรียกผี ฮุฮุฮุ
+            //บังเอิญเข้ามาเจอห้องนี้แต่มันเป็นกับดัก จู่ๆมีข้อความขึ้นมาว่า 'นาฬิกาลูกตุ้มเปิดใช้งาน' >> ได้ยินว่าผีกำลังจะมา
+            message.textContent = "นาฬิกาลูกตุ้มเปิดใช้งาน";
+            message.style.color = "white";
+            puzzleBtn.onclick = function() {
+            let answer = prompt("นาฬิกาลูกตุ้มแกว่ง 'เร็วเกินไป' จนส่งเสียงดังเรียกผี! เพื่อถ่วงให้มันแกว่ง 'ช้าลง' คุณจะต้องทำให้ลูกตุ้มอยู่'สูงขึ้น'หรือ'ต่ำลง'? (พิมพ์คำว่า: ขึ้น หรือ ลง)");
+
+            if (answer === "ลง") {
+                hasWeight = true; //ได้ลุกตุ้มมาแล้ว
+                //ใส่ messageBox แจ้ง
+                message.textContent = "รอดหวุดหวิด! ลูกตุ้มแกว่งช้าลงจนผีไม่ได้ยิน";
+                message.style.color = "green";
+                puzzleBtn.textContent = "ผีไปแล้ว สามรถสำรวจอีกครั้งได้";
+
+            }
+
+            };
+
+
+
+        </script>
+    </body>
+</html>
